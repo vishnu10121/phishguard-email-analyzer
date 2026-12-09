@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08121b">
+    <title>PhishGuard | Email security</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
+    <script src="{{ url_for('static', filename='app.js', v=2) }}" defer></script>
+  </head>
+  <body data-view="{{ view }}">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="PhishGuard home">
+          <span class="brand-mark" aria-hidden="true">⬡</span>
+          <span class="brand-copy">
+            <strong>phishguard</strong>
+            <small>AI SECURITY</small>
+          </span>
+        </a>
+
+        <div class="side-section-label">Workspace</div>
+        <div class="workspace-picker">
+          <span class="online-dot"></span>
+          <span>Personal lab</span>
+          <span class="chevron">⌄</span>
+        </div>
+
+        <div class="side-section-label monitor-label">Monitor</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link {% if view == 'overview' %}active{% endif %}"
+             href="{{ url_for('home', view='overview') }}">
+            <span class="nav-icon">◫</span> Overview
+          </a>
+          <a class="nav-link {% if view == 'sandbox' %}active{% endif %}"
+             href="{{ url_for('home', view='sandbox') }}">
+            <span class="nav-icon">⌕</span> Sandbox
+          </a>
+          <a class="nav-link {% if view == 'activity' %}active{% endif %}"
+             href="{{ url_for('home', view='activity') }}">
+            <span class="nav-icon">◷</span> Activity
+          </a>
+        </nav>
+
+        <div class="privacy-card">
+          <span class="privacy-icon">▣</span>
+          <strong>Privacy by design</strong>
+          <p>Analysis runs on this server. Email text and URLs are not saved.</p>
+        </div>
+        <div class="account-row">
+          <span class="avatar">PG</span>
+          <span><strong>PhishGuard session</strong><small>Hosted model session</small></span>
+          <span class="help-icon" aria-label="Local app">?</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span>/</span> {{ view|capitalize }}</div>
+          <div class="system-state"><span class="online-dot"></span> All systems ready <span class="top-divider"></span> HOSTED AI</div>
+        </header>
+
+        <div class="content-wrap">
+          {% if view == 'overview' %}
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> EMAIL THREAT INTELLIGENCE</div>
+                <h1>Good day, analyst.</h1>
+                <p>Your inbox deserves a sharper line of defense.</p>
+              </div>
+              <div class="local-pill"><span class="online-dot"></span> LIVE ANALYSIS <span>·</span> HOSTED MODEL</div>
+            </div>
+          {% elif view == 'sandbox' %}
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> SAFE TEST ENVIRONMENT</div>
+                <h1>Analysis sandbox</h1>
+                <p>Check a URL or message with your trained models.</p>
+              </div>
+              <div class="local-pill"><span class="online-dot"></span> HOSTED MODEL</div>
+            </div>
+          {% else %}
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> MODEL SESSION</div>
+                <h1>Recent activity</h1>
+                <p>Only prediction outcomes are kept in this session.</p>
+              </div>
+              <div class="local-pill"><span class="online-dot"></span> HOSTED MODEL</div>
+            </div>
+          {% endif %}
+
+          <section class="stats-grid" aria-label="Analysis statistics">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon blue">✉</span><span class="stat-label">ANALYZED THIS SESSION</span></div>
+              <div class="stat-value" id="stat-analyzed">{{ "%02d"|format(stats.analyzed) }}</div>
+              <div class="stat-foot"><span>↗</span> Current session</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon red">⬡</span><span class="stat-label">NEEDS ATTENTION</span></div>
+              <div class="stat-value" id="stat-phishing">{{ "%02d"|format(stats.phishing) }}</div>
+              <div class="stat-foot danger-foot"><span>⚠</span> Suspicious or phishing</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon green">✓</span><span class="stat-label">LOW RISK</span></div>
+              <div class="stat-value" id="stat-safe">{{ "%02d"|format(stats.safe) }}</div>
+              <div class="stat-foot safe-foot"><span>✓</span> No alert from model</div>
+            </article>
+            <article class="engine-card">
+              <div class="engine-head"><span class="engine-icon">✣</span><span>Detection engine</span><span class="engine-active">ACTIVE</span></div>
+              <div class="engine-name">Layered analysis</div>
+              <div class="engine-subtitle">Email model <span>·</span> URL model</div>
+              <div class="engine-meter"><span></span></div>
+            </article>
+          </section>
+
+          {% if view != 'activity' %}
+            <section class="work-grid">
+              <article class="panel analyze-panel">
+                <div class="panel-heading">
+                  <div class="panel-title">
+                    <span class="panel-icon blue">▤</span>
+                    <div><h2>Analyze a message</h2><p>Check email content and its website link together.</p></div>
+                  </div>
+                  <span class="privacy-badge">PRIVATE</span>
+                </div>
+
+                <form id="email-form" class="analysis-form">
+                  <div class="email-address-row">
+                    <div class="field-group">
+                      <label for="email-sender">Sender email</label>
+                      <input id="email-sender" name="sender" type="email" maxlength="320" placeholder="sender@example.com">
+                    </div>
+                    <div class="field-group">
+                      <label for="email-recipient">Recipient email</label>
+                      <input id="email-recipient" name="recipient" type="email" maxlength="320" placeholder="you@example.com">
+                    </div>
+                  </div>
+                  <label for="email-subject">Subject</label>
+                  <input id="email-subject" name="subject" type="text" maxlength="500" placeholder="Email subject line">
+                  <label for="email-website-link">Website link <span class="optional-label">optional</span></label>
+                  <input id="email-website-link" name="website_link" type="text" maxlength="4096" placeholder="https://example.com/account">
+                  <label for="email-body">Message content</label>
+                  <textarea id="email-body" name="body" maxlength="20000" rows="5" placeholder="Paste the email body here. Avoid including real passwords or sensitive personal information."></textarea>
+                  <div class="form-hint"><span>✦</span> Email content and the optional link are checked by your models. Sender and recipient are context only. Nothing is stored.</div>
+                  <button class="analyze-button" type="submit"><span class="button-shield">⬡</span> Analyze email <span class="button-arrow">→</span></button>
+                </form>
+
+                <div id="form-error" class="form-error" role="alert" hidden></div>
+              </article>
+
+              <article class="panel assessment-panel" aria-live="polite">
+                <div class="panel-heading assessment-heading">
+                  <div class="panel-title">
+                    <span class="panel-icon purple">◉</span>
+                    <div><h2>Threat assessment</h2><p>Your findings will appear here.</p></div>
+                  </div>
+                </div>
+                <div id="assessment-empty" class="assessment-empty">
+                  <div class="shield-orbit"><span class="orbit-dot"></span><span class="shield-core">⬡</span></div>
+                  <h3>Ready when you are</h3>
+                  <p>Paste a message or URL to check it against your trained models.</p>
+                  <div class="assessment-meta"><span>▣ Local analysis</span><span>⌁ No data stored</span></div>
+                </div>
+                <div id="analysis-status" class="analysis-status hidden" role="status" aria-live="polite" aria-hidden="true" hidden>
+                  <div class="analysis-status-heading">
+                    <span class="loading-spinner" aria-hidden="true"></span>
+                    <span id="analysis-status-text">Checking email and link</span>
+                    <span id="analysis-countdown">5s</span>
+                  </div>
+                  <div class="analysis-progress-track" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span id="analysis-progress"></span>
+                  </div>
+                  <p>Your prediction will appear here shortly.</p>
+                </div>
+                <div id="assessment-result" class="assessment-result hidden">
+                  <div class="result-symbol" id="result-symbol">✓</div>
+                  <div class="result-kicker" id="result-kicker">MODEL RESULT</div>
+                  <h3 id="result-title"></h3>
+                  <p id="result-description"></p>
+                  <div id="model-checks" class="model-checks"></div>
+                  <p id="context-summary" class="context-summary"></p>
+                  <div class="feature-list" id="feature-list"></div>
+                  <div class="result-disclaimer">Model predictions can be wrong. Treat unexpected messages and links with care.</div>
+                </div>
+              </article>
+            </section>
+          {% endif %}
+
+          <section class="panel activity-panel">
+            <div class="activity-heading">
+              <div class="panel-title">
+                <span class="panel-icon blue">◷</span>
+                <div><h2>Recent analyses</h2><p>Results from this current app session only.</p></div>
+              </div>
+              <div class="activity-actions">
+                <button id="clear-activity" class="text-button" type="button">Clear activity</button>
+                {% if view != 'activity' %}
+                  <a class="view-all" href="{{ url_for('home', view='activity') }}">View all <span>→</span></a>
+                {% endif %}
+              </div>
+            </div>
+            <div id="activity-list" class="activity-list">
+              {% if history %}
+                {% for item in history %}
+                  <div class="activity-row">
+                    <span class="activity-kind-icon">{{ "↗" if item.kind == "URL" else "✉" }}</span>
+                    <span class="activity-kind">{{ item.kind }} analysis</span>
+                    <span class="activity-time">{{ item.time }}</span>
+                    <span class="activity-result {{ 'flagged' if item.is_phishing else 'clean' }}">{{ item.label }}</span>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="empty-activity"><span>◷</span><p>No analyses yet. Use an analyzer above to start.</p></div>
+              {% endif %}
+            </div>
+          </section>
+          <footer class="page-footer"><span>⬡ PHISHGUARD</span><span>Research prototype <b>·</b> Predictions support review; they do not prove an email is safe.</span></footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
